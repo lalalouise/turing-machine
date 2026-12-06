@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turing Machine — Teori Bahasa & Automata</title>
+<style>
+:root{
+ --bg:#111318;--paper:#1b202a;--ink:#f1f3f7;--muted:#b4bdca;
+ --purple:#14c9e8;--purple2:#173d50;--pink:#26354a;--blue:#202f45;
+ --mint:#123e39;--line:#354253;--shadow:0 14px 38px rgba(0,0,0,.28)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(120deg,#17191f,#202b3c 58%,#14232e);padding:25px 20px 48px}
+.top,.wrap{width:min(1080px,calc(100% - 32px));margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:45px}
+.brand{font-weight:850;color:#eaf7ff;letter-spacing:.02em}
+.pill{font-size:.8rem;padding:7px 12px;background:#1b202a;border:1px solid #e6defc;border-radius:30px;color:#674dc0}
+.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:30px;align-items:center}
+.eyebrow{color:#28d9f4;font-size:.78rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,6vw,4.3rem);line-height:1.08;letter-spacing:-.05em;margin:12px 0}
+.hero p{max-width:680px;color:#c0c8d4}
+.hero-card{background:#202a38;border:1px solid #43546a;border-radius:25px;padding:24px;text-align:center;box-shadow:var(--shadow)}
+.mascot{width:112px;height:112px;margin:0 auto 10px;border-radius:50%;overflow:hidden;
+      background:linear-gradient(145deg,#17445a,#26354a);display:grid;place-items:center;
+      border:2px solid #29d5ed;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+    .mascot svg{width:100%;height:100%;display:block}
+.hero-card strong{display:block;color:#42def5;font-size:1.1rem}
+.hero-card p{font-size:.9rem;margin:6px 0 0}
+.btn{border:0;border-radius:12px;padding:11px 17px;background:var(--purple);color:white;font-weight:750;cursor:pointer;font-size:.92rem;box-shadow:0 5px 14px #00cbe633}
+.btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+.btn.secondary{background:#244254;color:#dffaff;box-shadow:none}
+.btn.light{background:#273342;color:#eaf4ff;border:1px solid #53647a;box-shadow:none}
+nav{position:sticky;top:0;z-index:10;background:#171b23ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.navinner{width:min(1080px,calc(100% - 24px));margin:auto;display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+nav a{white-space:nowrap;text-decoration:none;color:#c2ccda;background:#252d39;padding:8px 13px;border-radius:30px;font-size:.83rem;font-weight:700}
+nav a:hover{background:#16485a;color:#5ce8ff}
+.wrap{padding:35px 0 60px}
+.intro-note{background:#1b202a;border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;gap:15px;align-items:flex-start;box-shadow:var(--shadow);margin-bottom:30px}
+.intro-note .emoji{font-size:2rem}
+.intro-note p{margin:3px 0;color:var(--muted)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);margin:24px 0;box-shadow:var(--shadow);scroll-margin-top:85px}
+.section-head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.num{width:43px;height:43px;flex:0 0 43px;border-radius:14px;background:var(--purple2);color:#5ce8ff;display:grid;place-items:center;font-weight:900}
+h2{font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.25;margin:0}
+h3{margin:22px 0 8px;font-size:1.08rem}
+p{margin:9px 0 14px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.info{border:1px solid var(--line);border-radius:16px;padding:17px;background:#1b202a}
+.info.purple{background:#222d3d}.info.pink{background:#1b202a4f8}.info.blue{background:#202f45}.info.green{background:#173b39}
+.info .symbol{font-size:1.6rem}
+.info b{display:block;margin:4px 0}
+.callout{border-left:4px solid #20d5ef;background:#20384a;padding:15px 18px;border-radius:0 13px 13px 0;margin:17px 0}
+.compare{width:100%;border-collapse:collapse;margin:15px 0;overflow:hidden;border-radius:12px}
+.compare th,.compare td{border:1px solid var(--line);padding:12px;text-align:left;vertical-align:top}
+.compare th{background:#26384c;color:#dff8ff}
+.compare tr:nth-child(even) td{background:#202733}
+.flow{display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.flow span{padding:12px 15px;border:1px solid #40566b;background:#1c3546;border-radius:12px;font-weight:750}
+.flow i{font-style:normal;color:#28d9f4;font-size:1.3rem}
+.simulator{background:#202936;border:1px solid #40536a;border-radius:17px;padding:18px;margin:18px 0}
+.tape{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:18px 0 8px}
+.cell{width:43px;height:45px;border:1px solid #526174;background:#151b24;border-radius:8px;display:grid;place-items:center;font-weight:800;font-family:monospace}
+.cell.active{background:#124c60;border:2px solid #24d8f3;color:#e8fbff;transform:translateY(-3px)}
+.headlabel{text-align:center;color:#28d9f4;font-size:.85rem;font-weight:800}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.status{margin-top:12px;background:#151d28;border-radius:10px;padding:11px 13px;color:#c4d0df;font-size:.9rem}
+.quiz-question{padding:15px;border:1px solid var(--line);border-radius:14px;margin:14px 0}
+.quiz-question p{font-weight:750;margin:0 0 10px}
+.option{display:block;margin:7px 0;padding:9px 11px;border-radius:9px;background:#252e3b;cursor:pointer}
+.option:hover{background:#263d50}
+.option input{margin-right:8px}
+.result{font-weight:800;padding:14px;border-radius:12px;background:#17453e;margin-top:14px;display:none}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:25px 10px}
+.small{font-size:.85rem;color:var(--muted)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero-card{max-width:360px}.grid{grid-template-columns:1fr}.topbar{margin-bottom:28px}.compare{font-size:.85rem}.compare th,.compare td{padding:8px}}
+@media print{nav,.btn,.controls{display:none!important}body{background:white}.wrap{width:100%}section{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="topbar"><div class="brand">✦ BELAJAR TBO</div><div class="pill">Materi Nomor 2 · Automata</div></div>
+  <div class="hero">
+   <div>
+    <div class="eyebrow">Teori Bahasa dan Automata</div>
+    <h1>Turing<br>Machine <span style="color:#22d5ef">✦</span></h1>
+    <p>Kenali model komputasi yang menjadi dasar teori ilmu komputer. Pelajari pengertian, cara kerja, jenis bahasa yang dikenali, hingga Turing Test melalui materi dan simulasi interaktif.</p>
+    <a href="#pengertian"><button class="btn">Mulai Belajar ↓</button></a>
+   </div>
+   <div class="hero-card">
+    <div class="mascot" role="img" aria-label="Ilustrasi Alan Turing">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e7edf5"/>
+            <stop offset="1" stop-color="#9eafc4"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="59" fill="#1b3448"/>
+        <path d="M22 120c3-24 17-37 38-37s35 13 38 37" fill="url(#coat)"/>
+        <path d="M49 84h22l-11 20z" fill="#1a2635"/>
+        <path d="M52 83l8 11 8-11" fill="none" stroke="#263d54" stroke-width="3"/>
+        <rect x="54" y="70" width="12" height="17" rx="5" fill="#d7a17f"/>
+        <ellipse cx="60" cy="49" rx="25" ry="30" fill="#e6b795"/>
+        <path d="M35 49c-3-22 8-36 26-36 17 0 27 13 24 34-4-7-8-12-15-15-10 7-21 9-35 8z" fill="#302b2b"/>
+        <path d="M37 44c4-17 13-24 26-24 10 0 18 5 22 15-10-4-18-9-23-13-6 9-15 16-25 22z" fill="#3a3030"/>
+        <path d="M45 49h11m9 0h11" stroke="#4b3b38" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="51" cy="51" r="2" fill="#27303b"/><circle cx="70" cy="51" r="2" fill="#27303b"/>
+        <path d="M56 64q4 3 8 0" fill="none" stroke="#925e50" stroke-width="2" stroke-linecap="round"/>
+        <path d="M44 44q7-5 14-1m5 0q7-4 14 1" fill="none" stroke="#302b2b" stroke-width="2.5"/>
+        <path d="M52 84l8 9 8-9" fill="#f4f6fa"/>
+        <path d="M54 94l6 8 6-8-6-4z" fill="#1a2635"/>
+      </svg>
+    </div>
+    <strong>Alan Turing</strong>
+    <p>Pelopor ilmu komputasi. Kenali gagasan dan mesin abstrak yang mengubah cara kita memahami komputer.</p>
+    <button class="btn secondary" onclick="tip()">✨ Tips belajar</button>
+    <p id="tip" class="small">Klik tombol untuk mendapatkan tips.</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav><div class="navinner">
+ <a href="#pengertian">1. Pengertian</a><a href="#penting">2. Pentingnya dalam IT</a>
+ <a href="#cara">3. Cara Kerja</a><a href="#bahasa">4. Decidable & Recognizable</a>
+ <a href="#test">5. Turing Test</a><a href="#video-belajar">6. Video Belajar</a><a href="#kuis">7. Kuis</a>
+</div></nav>
+
+<main class="wrap">
+ <div class="intro-note"><div class="emoji">💡</div><div><b>Petunjuk belajar</b><p>Gunakan menu di atas untuk berpindah bagian. Baca penjelasan, coba simulasi pita, lalu kerjakan kuis di akhir materi.</p></div></div>
+
+ <section id="pengertian">
+  <div class="section-head"><div class="num">01</div><div><div class="eyebrow">Konsep dasar</div><h2>Apa Itu Turing Machine?</h2></div></div>
+  <p><b>Turing Machine (Mesin Turing)</b> adalah model matematika tentang komputasi yang diperkenalkan oleh Alan Turing pada tahun 1936. Mesin ini digunakan untuk menjelaskan bagaimana suatu proses komputasi dapat dilakukan mengikuti serangkaian aturan.</p>
+  <p>Mesin Turing bukan komputer fisik, melainkan model abstrak untuk mempelajari kemampuan dan batas komputasi: masalah apa yang dapat diselesaikan dengan algoritma dan masalah apa yang tidak dapat diselesaikan secara umum.</p>
+  <div class="grid">
+   <div class="info purple"><div class="symbol">📜</div><b>Infinite Tape</b><span>Pita teoretis yang terdiri dari kotak-kotak untuk menyimpan simbol.</span></div>
+   <div class="info pink"><div class="symbol">👁️</div><b>Read/Write Head</b><span>Kepala yang membaca simbol dan dapat menulis simbol baru pada pita.</span></div>
+   <div class="info blue"><div class="symbol">⚙️</div><b>Finite Control</b><span>Kumpulan state atau keadaan yang mengatur proses mesin.</span></div>
+   <div class="info green"><div class="symbol">🔀</div><b>Transition Function</b><span>Aturan yang menentukan simbol yang ditulis, arah gerak, dan state berikutnya.</span></div>
+  </div>
+  <div class="callout"><b>Inti konsep:</b> Mesin Turing membaca simbol, menjalankan aturan, mengubah isi pita bila diperlukan, lalu berpindah ke keadaan berikutnya.</div>
+ </section>
+
+ <section id="penting">
+  <div class="section-head"><div class="num">02</div><div><div class="eyebrow">Hubungan dengan ilmu komputer</div><h2>Mengapa Penting dalam IT?</h2></div></div>
+  <p>Mesin Turing menjadi konsep penting karena menyediakan dasar teoretis untuk memahami komputasi dan algoritma.</p>
+  <div class="grid">
+   <div class="info purple"><b>🧠 Dasar teori komputasi</b><span>Membantu mendefinisikan proses yang dapat dihitung oleh komputer.</span></div>
+   <div class="info blue"><b>🔍 Batas kemampuan algoritma</b><span>Membantu membuktikan bahwa ada masalah yang tidak dapat diselesaikan oleh algoritma apa pun.</span></div>
+   <div class="info pink"><b>💻 Model komputasi</b><span>Menjadi dasar untuk memahami hubungan antara algoritma dan mesin abstrak.</span></div>
+   <div class="info green"><b>📊 Analisis komputasi</b><span>Digunakan untuk membahas waktu, ruang, dan kompleksitas penyelesaian masalah.</span></div>
+  </div>
+  <div class="callout"><b>Pertanyaan utama:</b> “Apakah masalah ini bisa diselesaikan oleh komputer melalui suatu algoritma?” Mesin Turing membantu ilmuwan komputer mengkaji pertanyaan tersebut secara formal.</div>
+ </section>
+
+ <section id="cara">
+  <div class="section-head"><div class="num">03</div><div><div class="eyebrow">Mekanisme mesin</div><h2>Bagaimana Cara Kerjanya?</h2></div></div>
+  <p>Mesin Turing bekerja dengan membaca simbol pada pita, mencocokkan simbol dan state dengan aturan transisi, lalu melakukan tindakan yang ditentukan.</p>
+  <div class="flow"><span>📜 Pita</span><i>→</i><span>👁️ Head</span><i>→</i><span>⚙️ Aturan & State</span><i>→</i><span>➡️ Aksi</span></div>
+  <ol>
+   <li><b>Input dimasukkan:</b> simbol input ditulis pada pita.</li>
+   <li><b>Mesin membaca:</b> kepala membaca simbol pada posisi saat ini.</li>
+   <li><b>Aturan transisi diperiksa:</b> mesin melihat state saat ini dan simbol yang dibaca.</li>
+   <li><b>Tindakan dilakukan:</b> mesin menulis simbol, bergerak ke kiri atau kanan, lalu berpindah state.</li>
+   <li><b>Proses berulang:</b> langkah diulang sampai mesin mencapai kondisi berhenti (halt), atau terus berjalan.</li>
+  </ol>
+  <h3>Contoh aturan transisi</h3>
+  <p>Misalnya, ketika mesin berada pada state <code>q0</code> dan membaca simbol <code>1</code>, mesin menulis <code>0</code>, bergerak ke kanan, lalu masuk ke state <code>q1</code>.</p>
+  <div class="callout" style="font-family:monospace;text-align:center;font-size:1.1rem">δ(q0, 1) = (q1, 0, R)</div>
+  <p class="small">R berarti Right (kanan). Huruf L berarti Left (kiri).</p>
+
+  <h3>Simulasi sederhana pita Turing</h3>
+  <p class="muted">Simulasi ilustratif: mesin memindai simbol 1 dari kiri ke kanan. Ketika menemukan 1, simbol diganti menjadi 0. Setelah seluruh simbol dipindai, mesin berhenti.</p>
+  <div class="simulator">
+   <div class="headlabel" id="headlabel">▼ Posisi head: sel 1 · State: q0</div>
+   <div class="tape" id="tape">
+    <div class="cell active">1</div><div class="cell">1</div><div class="cell">1</div><div class="cell">□</div><div class="cell">□</div>
+   </div>
+   <div class="controls">
+    <button class="btn" onclick="nextStep()">Langkah berikutnya →</button>
+    <button class="btn secondary" onclick="autoRun()">▶ Jalankan otomatis</button>
+    <button class="btn light" onclick="resetSim()">↺ Reset</button>
+   </div>
+   <div class="status" id="simstatus">Status: Siap. Tekan “Langkah berikutnya” untuk memulai simulasi.</div>
+  </div>
+ </section>
+
+ <section id="bahasa">
+  <div class="section-head"><div class="num">04</div><div><div class="eyebrow">Jenis bahasa</div><h2>Decidable vs Recognizable</h2></div></div>
+  <p>Keduanya adalah kelas bahasa yang berkaitan dengan Mesin Turing. Perbedaan utamanya adalah apakah mesin selalu berhenti ketika input bukan anggota bahasa.</p>
+  <div style="overflow-x:auto">
+   <table class="compare">
+    <tr><th>Aspek</th><th>Decidable Language</th><th>Recognizable Language</th></tr>
+    <tr><td>Nama lain</td><td>Recursive Language</td><td>Recursively Enumerable (RE)</td></tr>
+    <tr><td>Jika input diterima</td><td>Mesin berhenti dan menerima.</td><td>Mesin berhenti dan menerima.</td></tr>
+    <tr><td>Jika input bukan anggota</td><td>Mesin berhenti dan menolak.</td><td>Mesin dapat menolak atau berjalan terus tanpa berhenti.</td></tr>
+    <tr><td>Selalu berhenti?</td><td>Ya, untuk setiap input.</td><td>Tidak selalu.</td></tr>
+   </table>
+  </div>
+  <div class="grid">
+   <div class="info green"><b>✓ Decidable</b><p>Mesin selalu memberikan keputusan dalam waktu berhingga: menerima atau menolak.</p></div>
+   <div class="info pink"><b>◷ Recognizable</b><p>Jika input termasuk bahasa, mesin pasti menerima. Jika tidak, mesin mungkin tidak pernah berhenti.</p></div>
+  </div>
+  <div class="callout"><b>Hubungan keduanya:</b> Setiap bahasa decidable pasti recognizable. Namun, tidak setiap bahasa recognizable merupakan decidable.</div>
+ </section>
+
+ <section id="test">
+  <div class="section-head"><div class="num">05</div><div><div class="eyebrow">Kecerdasan buatan</div><h2>Apa Itu Turing Test?</h2></div></div>
+  <p><b>Turing Test</b> adalah gagasan yang diperkenalkan oleh Alan Turing pada tahun 1950 untuk membahas apakah mesin dapat menunjukkan perilaku percakapan yang sulit dibedakan dari manusia.</p>
+  <div class="flow"><span>🧑 Penguji</span><i>↔</i><span>💬 Percakapan teks</span><i>↔</i><span>🤖 Mesin / 🧑 Manusia</span></div>
+  <h3>Bagaimana gambaran pengujiannya?</h3>
+  <ol>
+   <li>Penguji berkomunikasi melalui teks dengan dua pihak yang identitasnya tidak terlihat.</li>
+   <li>Salah satu pihak adalah manusia dan pihak lainnya adalah mesin.</li>
+   <li>Penguji menilai jawaban yang diterima dan mencoba menentukan mana manusia dan mana mesin.</li>
+  </ol>
+  <h3>Tujuan Turing Test</h3>
+  <ul>
+   <li>Membahas kemampuan mesin dalam menampilkan perilaku cerdas.</li>
+   <li>Menguji kemampuan komunikasi menggunakan bahasa manusia.</li>
+   <li>Menjadi salah satu gagasan penting dalam sejarah Artificial Intelligence (AI).</li>
+  </ul>
+  <div class="callout"><b>Catatan:</b> Lulus Turing Test tidak otomatis membuktikan bahwa mesin benar-benar berpikir atau memiliki kesadaran. Tes ini menilai perilaku percakapan yang dapat diamati.</div>
+ </section>
+
+
+
+ <section id="video-belajar">
+  <div class="section-head"><div class="num">06</div><div><div class="eyebrow">Media pembelajaran</div><h2>Video Belajar Turing Machine</h2></div></div>
+  <p>Tonton video pembelajaran berikut langsung dari website. Gunakan kontrol pemutar untuk memulai, menjeda, mengatur volume, atau memperbesar tampilan.</p>
+  <div style="position:relative;width:100%;aspect-ratio:16/9;background:#090d14;border:1px solid #40536a;border-radius:16px;overflow:hidden;margin:18px 0;">
+   <iframe src="https://drive.google.com/file/d/1QJVTdb6mtpNLSg-gDYuj3wWisELxeti5/preview" title="Video Belajar Turing Machine" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+  </div>
+  <div class="callout"><b>Jika video tidak muncul:</b> di Google Drive, ubah General access menjadi <b>Anyone with the link</b> dan peran <b>Viewer</b>. Pastikan video sudah selesai diproses.</div>
+  <p class="small">Sumber video: Google Drive · <a href="https://drive.google.com/file/d/1QJVTdb6mtpNLSg-gDYuj3wWisELxeti5/view?usp=sharing" target="_blank" rel="noopener" style="color:#35d9f1;">Buka video di Google Drive</a></p>
+ </section>
+
+ <section id="kuis">
+  <div class="section-head"><div class="num">07</div><div><div class="eyebrow">Uji pemahaman</div><h2>Kuis Singkat</h2></div></div>
+  <p class="muted">Pilih satu jawaban yang paling tepat untuk setiap pertanyaan, lalu tekan tombol periksa jawaban.</p>
+  <form id="quiz">
+   <div class="quiz-question">
+    <p>1. Apa fungsi utama Mesin Turing dalam ilmu komputer?</p>
+    <label class="option"><input type="radio" name="q1" value="a"> Menghias tampilan website</label>
+    <label class="option"><input type="radio" name="q1" value="b"> Memodelkan proses dan batas komputasi</label>
+    <label class="option"><input type="radio" name="q1" value="c"> Menghubungkan komputer ke internet</label>
+   </div>
+   <div class="quiz-question">
+    <p>2. Komponen yang membaca dan menulis simbol pada pita disebut...</p>
+    <label class="option"><input type="radio" name="q2" value="a"> Read/Write Head</label>
+    <label class="option"><input type="radio" name="q2" value="b"> Browser</label>
+    <label class="option"><input type="radio" name="q2" value="c"> Compiler</label>
+   </div>
+   <div class="quiz-question">
+    <p>3. Apa ciri utama bahasa decidable?</p>
+    <label class="option"><input type="radio" name="q3" value="a"> Mesin selalu berjalan tanpa henti</label>
+    <label class="option"><input type="radio" name="q3" value="b"> Mesin hanya menerima tanpa menolak</label>
+    <label class="option"><input type="radio" name="q3" value="c"> Mesin selalu berhenti untuk setiap input</label>
+   </div>
+   <div class="quiz-question">
+    <p>4. Jika input bukan anggota bahasa recognizable, apa yang mungkin terjadi?</p>
+    <label class="option"><input type="radio" name="q4" value="a"> Mesin pasti langsung menerima</label>
+    <label class="option"><input type="radio" name="q4" value="b"> Mesin dapat berjalan terus tanpa berhenti</label>
+    <label class="option"><input type="radio" name="q4" value="c"> Mesin selalu berubah menjadi browser</label>
+   </div>
+   <div class="quiz-question">
+    <p>5. Turing Test membahas kemampuan mesin dalam...</p>
+    <label class="option"><input type="radio" name="q5" value="a"> Menampilkan perilaku percakapan yang menyerupai manusia</label>
+    <label class="option"><input type="radio" name="q5" value="b"> Menambah kapasitas penyimpanan</label>
+    <label class="option"><input type="radio" name="q5" value="c"> Mempercepat koneksi internet</label>
+   </div>
+   <button class="btn" type="button" onclick="gradeQuiz()">Periksa Jawaban</button>
+   <button class="btn secondary" type="reset" onclick="document.getElementById('result').style.display='none'">Ulangi Kuis</button>
+   <div class="result" id="result" aria-live="polite"></div>
+  </form>
+ </section>
+
+ <section>
+  <div class="section-head"><div class="num">✓</div><div><div class="eyebrow">Rangkuman</div><h2>Kesimpulan Materi</h2></div></div>
+  <ul>
+   <li>Mesin Turing adalah model matematika untuk mempelajari komputasi.</li>
+   <li>Komponen utamanya adalah pita, read/write head, finite control, dan transition function.</li>
+   <li>Mesin bekerja melalui pembacaan simbol dan aturan transisi.</li>
+   <li>Decidable selalu berhenti untuk setiap input, sedangkan recognizable tidak selalu berhenti untuk input yang bukan anggota.</li>
+   <li>Turing Test membahas apakah perilaku percakapan mesin dapat dibedakan dari manusia.</li>
+  </ul>
+ </section>
+ <footer>Teori Bahasa dan Automata · Materi Nomor 2: Turing Machine<br>Dibuat sebagai media pembelajaran interaktif.</footer>
+</main>
+
+<script>
+function tip(){
+ const tips=[
+  "Ingat empat komponen utama: tape, head, state, dan transition function.",
+  "Perhatikan perbedaan penting: decidable selalu berhenti, recognizable belum tentu.",
+  "Coba simulasi pita beberapa kali agar urutan langkahnya lebih mudah dipahami.",
+  "Turing Test menilai perilaku percakapan, bukan membuktikan kesadaran mesin."
+ ];
+ document.getElementById("tip").textContent=tips[Math.floor(Math.random()*tips.length)];
+}
+let tapeData=["1","1","1","□","□"], pos=0, finished=false;
+function renderTape(){
+ const tape=document.getElementById("tape");
+ tape.innerHTML="";
+ tapeData.forEach((v,i)=>{
+  const cell=document.createElement("div");
+  cell.className="cell"+(i===pos&&!finished?" active":"");
+  cell.textContent=v;
+  tape.appendChild(cell);
+ });
+ document.getElementById("headlabel").textContent=
+  finished?"▼ Mesin berhenti · State: qH":"▼ Posisi head: sel "+(pos+1)+" · State: q0";
+}
+function nextStep(){
+ if(finished){document.getElementById("simstatus").textContent="Status: Mesin sudah berhenti. Tekan Reset untuk mengulang.";return;}
+ if(pos>=tapeData.length||tapeData[pos]==="□"){
+  finished=true;renderTape();
+  document.getElementById("simstatus").textContent="Status: HALT — semua simbol 1 telah dipindai dan diubah menjadi 0.";
+  return;
+ }
+ tapeData[pos]="0";
+ pos++;
+ renderTape();
+ document.getElementById("simstatus").textContent="Status: Simbol diproses. Head bergerak satu sel ke kanan.";
+}
+function resetSim(){
+ tapeData=["1","1","1","□","□"];pos=0;finished=false;renderTape();
+ document.getElementById("simstatus").textContent="Status: Siap. Tekan “Langkah berikutnya” untuk memulai simulasi.";
+}
+function autoRun(){
+ if(finished)resetSim();
+ let count=0;
+ const run=()=>{
+  nextStep();count++;
+  if(!finished&&count<8)setTimeout(run,550);
+ };
+ run();
+}
+function gradeQuiz(){
+ const answers={q1:"b",q2:"a",q3:"c",q4:"b",q5:"a"};
+ let score=0,answered=0;
+ for(const [q,a] of Object.entries(answers)){
+  const selected=document.querySelector('input[name="'+q+'"]:checked');
+  if(selected){answered++;if(selected.value===a)score++;}
+ }
+ const result=document.getElementById("result");
+ result.style.display="block";
+ result.textContent=answered<5
+  ?"Kamu baru menjawab "+answered+" dari 5 pertanyaan. Lengkapi semua jawaban terlebih dahulu."
+  :"Skor kamu: "+score+"/5 ("+(score*20)+"%). "+(score===5?"Hebat! Semua jawaban benar.":"Terus belajar! Baca kembali materi dan coba lagi.");
+}
+renderTape();
+</script>
+</body>
+</html>
